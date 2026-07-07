@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnB no Ponto - Dashboard Interativo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="#" class="logo" onclick="restaurarEstadoInicial()">🚌 UnB no Ponto</a>
+            <nav class="main-nav">
+                <a href="#" onclick="restaurarEstadoInicial()">Buscar Linhas</a>
+                <span class="divider">|</span>
+                <span class="user-badge" id="userBadge">👤 Aluno: Erick Coutinho</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+
+        <section class="search-section">
+            <h2>Qual é o teu destino para a UnB hoje?</h2>
+            <div class="search-grid">
+                <div class="form-group">
+                    <label>Origem (Região Administrativa - RA):</label>
+                    <select id="selectOrigem">
+                        <option value="">Selecione a RA...</option>
+                        <option value="Taguatinga">Taguatinga</option>
+                        <option value="Ceilândia">Ceilândia</option>
+                        <option value="Plano Piloto">Plano Piloto</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Campus de Destino:</label>
+                    <select id="selectDestino">
+                        <option value="">Selecione o Campus...</option>
+                        <option value="Darcy Ribeiro">Campus Darcy Ribeiro (Asa Norte)</option>
+                        <option value="Ceilândia">Campus Ceilândia</option>
+                    </select>
+                </div>
+
+                <button class="btn-primary" onclick="filtrarLinhas()">Buscar Ônibus Direto</button>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            
+            <aside class="lines-sidebar">
+                <h3>Linhas Disponíveis (<span id="contadorLinhas">3</span>)</h3>
+                <div id="listaLinhasContainer">
+                    </div>
+            </aside>
+
+            <section class="details-content" id="painelDetalhes">
+                <div class="info-card empty-state" id="estadoVazio">
+                    <p>Selecione uma linha na barra lateral ou filtre por origem para ver os horários, características técnicas e paradas mapeadas.</p>
+                </div>
+
+                <div class="info-card" id="conteudoDetalhes" style="display: none;">
+                    <div class="info-card-header">
+                        <h3 id="detalheNomeLinha">Nome da Linha</h3>
+                        <button class="btn-favorite" id="btnFavoritar" onclick="alternarFavorito()">⭐ Favoritar Linha</button>
+                    </div>
+
+                    <div class="vehicle-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">Ar Condicionado</span>
+                            <span class="spec-value" id="detalheAr">---</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Acessibilidade</span>
+                            <span class="spec-value" id="detalheAcessibilidade">---</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Assentos Totais</span>
+                            <span class="spec-value" id="detalheAssentos">---</span>
+                        </div>
+                    </div>
+
+                    <h4>🕒 Próximos Horários de Saída</h4>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Dia da Semana</th>
+                                <th>Saída (Origem)</th>
+                                <th>Previsão de Chegada</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaHorariosCorpo"></tbody>
+                    </table>
+
+                    <h4>📍 Itinerário e Paradas</h4>
+                    <div class="timeline" id="timelineItinerario"></div>
+                </div>
+
+                <div class="alerts-card" id="secaoOcorrencias" style="display: none;">
+                    <div class="alerts-header">
+                        <h3>⚠️ Alertas em Tempo Real</h3>
+                        <button class="btn-danger" onclick="abrirModalOcorrencia()">Reportar Problema</button>
+                    </div>
+                    <div id="listaOcorrenciasCorpo"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="modalOcorrencia">
+        <div class="modal-box">
+            <h3>Reportar Ocorrência na Linha</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">O teu alerta ajudará outros estudantes da UnB.</p>
+            
+            <div class="form-group">
+                <label>Tipo de Evento:</label>
+                <select id="novoTipoOcorrencia">
+                    <option value="Ônibus Quebrado">Ônibus Quebrado</option>
+                    <option value="Atraso Crítico">Atraso Crítico</option>
+                    <option value="Lotação Máxima">Lotação Máxima</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Descrição Ocorrência:</label>
+                <textarea id="novaDescricaoOcorrencia" rows="3" placeholder="Ex: O ônibus quebrou na EPTG antes da entrada de Águas Claras..."></textarea>
+            </div>
+           
+            <div class="form-group" style="margin-top: 15px;">
+    <label for="fotoOcorrencia">📸 Anexar Foto da Evidência (Opcional):</label>
+    <input type="file" id="fotoOcorrencia" accept="image/jpeg, image/png" style="padding: 8px; border: 1px dashed var(--border-color); border-radius: 8px; background: #f9fafb;">
+</div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="fecharModalOcorrencia()">Cancelar</button>
+                <button class="btn-primary" onclick="salvarNovaOcorrencia()" style="background-color: var(--danger-red);">Submeter Alerta</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+    <button class="btn-secondary" onclick="limparOcorrenciasDoBanco()" style="font-size: 0.75rem; margin-bottom: 10px; padding: 6px 12px;">
+        ⚙️ Limpar Alertas
+    </button>
+    <p>&copy; 2026 - Projeto UnB no Ponto - Banco de Dados (UnB)</p>
+</footer>
+
+
+    <script src="app.js"></script>
+</body>
+</html>
