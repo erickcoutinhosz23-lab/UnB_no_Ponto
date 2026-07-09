@@ -12,3 +12,6 @@ WHERE id_linha IN (1, 2, 3, 4, 11, 12, 13)
 DELETE FROM public."Linhas" 
 WHERE id_linha IN (1, 2, 3, 4, 11, 12, 13) 
    OR codigo IN ('310.1', '0.884', 'TR20', '0.116', '2203', '0.385', '0.522');
+
+
+

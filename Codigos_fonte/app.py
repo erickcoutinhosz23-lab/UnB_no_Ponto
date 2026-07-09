@@ -21,6 +21,45 @@ def add_cors_headers(response):
     response.headers.add('Access-Control-Allow-Methods', 'GET,POST')
     return response
 
+# ==========================================
+# ROTA DE CADASTRO DE USUÁRIO (Sem campo Senha)
+# ==========================================
+@app.route('/api/cadastro', methods=['POST'])
+def cadastrar_usuario():
+    data = request.get_json()
+    nome = data.get('nome')
+    email = data.get('email')
+    vinculo = data.get('vinculo')
+
+    if not nome or not email or not vinculo:
+        return jsonify({"erro": "Todos os campos são obrigatórios!"}), 400
+
+    conn = obter_conexao()
+    if not conn:
+        return jsonify({"erro": "Falha na conexão com o banco"}), 500
+
+    try:
+        cursor = conn.cursor()
+        
+        # INSERT cirúrgico apenas com as colunas reais da sua tabela
+        sql = """
+            INSERT INTO public."Usuario" (nome, user_login, tipo)
+            VALUES (%s, %s, %s);
+        """
+        cursor.execute(sql, (nome, email, vinculo))
+        conn.commit()
+        
+        cursor.close()
+        conn.close()
+        return jsonify({"sucesso": True, "mensagem": "Usuário cadastrado com sucesso!"}), 201
+
+    except Exception as e:
+        if conn:
+            conn.rollback()
+            conn.close()
+        print(f"Erro no cadastro: {e}")
+        return jsonify({"erro": str(e)}), 500
+
  # 1. ROTA para listar todas as linhas (Usa a tabela Linhas)
 
 @app.route('/api/linhas', methods=['GET'])
@@ -53,7 +92,6 @@ def listar_ocorrencias():
     if not id_linha:
         return jsonify({"erro": "O parâmetro id_linha é obrigatório"}), 400
         
-    # Adicionamos a coluna 'foto' na nossa consulta SQL
     query = """
         SELECT id_ocorrencia, tipo, descricao, data_hora::text, id_usuario, id_linha, foto
         FROM public."Ocorrencia"

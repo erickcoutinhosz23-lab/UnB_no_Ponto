@@ -21,16 +21,21 @@ async function inicializarSistemaComDadosReais() {
                   l.codigo === "338"   ? "Taguatinga / UnB (Darcy Ribeiro)" :
                   l.codigo === "0.347" ? "Taguatinga / Ceilândia" :
                   l.codigo === "0.363" ? "Circular Taguatinga / Ceilândia" :
-                  l.codigo === "933.2" ? "Circular Ceilândia (Setor O / P Norte)" :
-                  l.codigo === "933.3" ? "Circular Ceilândia (P Sul / P Norte)" : `Linha Executiva ${l.codigo}`,
+                  l.codigo === "0.300" ? "Taguatinga / UnB (Darcy Ribeiro)" :
+                  l.codigo === "0.336" ? "Ceilândia / UnB (Via EPTG)" :
+                  l.codigo === "600.8" ? "Planaltina / Terminal Asa Sul (UnB L2)" :
+                  l.codigo === "0.620" ? "Plano Piloto / Campus Planaltina" : `Linha Executiva ${l.codigo}`,
             
-            // Removemos o "Ambos" e deixamos as strings limpas
+            // Define dinamicamente as origens para bater com os filtros da tela
             origem: (l.codigo === "0.110" || l.codigo === "110.2") ? "Plano Piloto" :
-                    (l.codigo === "339" || l.codigo === "933.2" || l.codigo === "933.3") ? "Ceilândia" :
-                    (l.codigo === "338" || l.codigo === "0.347") ? "Taguatinga" : "Multi-Origem",
+                    (l.codigo === "339" || l.codigo === "0.336") ? "Ceilândia" :
+                    (l.codigo === "338" || l.codigo === "0.347" || l.codigo === "0.349" || l.codigo === "348.1" || l.codigo === "0.363") ? "Taguatinga" :
+                    (l.codigo === "600.8") ? "Planaltina" :
+                    (l.codigo === "0.620") ? "Sobradinho" : "Multi-Origem",
             
-            destino: (l.codigo === "0.110" || l.codigo === "110.2" || l.codigo === "339" || l.codigo === "348.1" || l.codigo === "349" || l.codigo === "338") ? "Darcy Ribeiro" :
-                     (l.codigo === "0.347" || l.codigo === "0.363" || l.codigo === "933.2" || l.codigo === "933.3") ? "Ceilândia" : "Outros",
+            // Define dinamicamente o destino exato conforme os selects da tela
+            destino: (l.codigo === "0.620") ? "Campus Planaltina" :
+                     (l.codigo === "0.347" || l.codigo === "0.363") ? "Campus Ceilândia" : "Darcy Ribeiro",
             
             favorita: l.favorita,
             veiculo: { ar_condicionado: true, acessibilidade: true, num_assentos: 45 },
@@ -74,6 +79,13 @@ function renderizarListaLinhas() {
         return;
     }
 
+    linhasFiltradas.sort((a, b) => {
+        // Converte true para 1 e false para 0
+        const aFav = a.favorita ? 1 : 0; 
+        const bFav = b.favorita ? 1 : 0;
+        return bFav - aFav; // Quem é favorito (1) sobe, quem não é (0) desce
+    });
+
     linhasFiltradas.forEach(linha => {
         const card = document.createElement("div");
         card.className = `line-card ${linha.id_linha === linhaSelecionadaId ? 'active' : ''} ${linha.favorita ? 'favorited' : ''}`;
@@ -102,37 +114,53 @@ function filtrarLinhas() {
     const origem = document.getElementById("selectOrigem").value;
     const destino = document.getElementById("selectDestino").value;
 
-    // Caso Especial: Alerta de falta de ônibus direto de Plano Piloto para Ceilândia
-    if (origem === "Plano Piloto" && destino === "Ceilândia") {
-        alert("⚠️ Atenção: Não existem linhas de ônibus direto da Rodoviária do Plano Piloto para o Campus da Ceilândia configuradas neste sistema no momento.");
-        linhasFiltradas = [];
-        linhaSelecionadaId = null;
-        document.getElementById("estadoVazio").style.display = "block";
-        document.getElementById("conteudoDetalhes").style.display = "none";
-        document.getElementById("secaoOcorrencias").style.display = "none";
-        renderizarListaLinhas();
-        return;
+    // Regra 1: Destino é Planaltina (Conforme o value="Planaltina" do seu HTML)
+    if (destino === "Planaltina" || destino === "Campus Planaltina") {
+        if (origem === "Plano Piloto") {
+            // Se for Plano Piloto -> Aparecem as linhas 600.8 e 0.620
+            linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => linha.codigo === "600.8" || linha.codigo === "0.620");
+        } else {
+            // Se for QUALQUER OUTRA ORIGEM -> Limpa a lista e dispara o alerta na tela
+            alert("⚠️ Não existem linhas de ônibus direto configuradas para este trajeto até o Campus Planaltina.");
+            linhasFiltradas = [];
+            linhaSelecionadaId = null;
+            document.getElementById("estadoVazio").style.display = "block";
+            document.getElementById("conteudoDetalhes").style.display = "none";
+            document.getElementById("secaoOcorrencias").style.display = "none";
+            renderizarListaLinhas();
+            return;
+        }
+    }
+    // Regras para o Campus Ceilândia (Mapeia tanto "Ceilândia" quanto "Campus Ceilândia")
+    else if (destino === "Ceilândia" || destino === "Campus Ceilândia") {
+        if (origem === "Plano Piloto") {
+            // FIX NOVA REGRA: Seleção exata para trazer 0.300 e 0.336 quando partir do Plano Piloto
+            linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => linha.codigo === "0.300" || linha.codigo === "0.336");
+        } else if (origem === "Taguatinga") {
+            // Regra 2: Taguatinga -> Campus Ceilândia (Linhas 0.347 e 0.363)
+            linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => linha.codigo === "0.347" || linha.codigo === "0.363");
+        } else if (origem === "Ceilândia") {
+            // Regra 3: Ceilândia -> Campus Ceilândia (Linhas 0.347, 0.300 e 0.336)
+            linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => linha.codigo === "0.347" || linha.codigo === "0.300" || linha.codigo === "0.336");
+        } else {
+            // Caso caia em outra combinação genérica para o Campus Ceilândia
+            linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => {
+                let atendeOrigem = (origem === "" || linha.origem === origem);
+                let destinoNormalizado = "Ceilândia";
+                return atendeOrigem && (linha.destino === destino || linha.destino === destinoNormalizado);
+            });
+        }
+    }
+    // Regra Geral para os demais destinos (Ex: Darcy Ribeiro)
+    else {
+        linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => {
+            let atendeOrigem = (origem === "" || linha.origem === origem);
+            let atendeDestino = (destino === "" || linha.destino === destino);
+            return atendeOrigem && atendeDestino;
+        });
     }
 
-    // Lógica Cirúrgica: Mapeia exatamente quais códigos pertencem a quais filtros de tela
-    linhasFiltradas = bancoDadosSimulado.linhas.filter(linha => {
-        let atendeOrigem = false;
-
-        if (origem === "") {
-            atendeOrigem = true; // Se não escolheu origem, mostra tudo
-        } else if (origem === "Plano Piloto") {
-            atendeOrigem = (linha.codigo === "0.110" || linha.codigo === "110.2");
-        } else if (origem === "Ceilândia") {
-            atendeOrigem = (linha.codigo === "339" || linha.codigo === "348.1" || linha.codigo === "349" || linha.codigo === "0.363" || linha.codigo === "933.2" || linha.codigo === "933.3");
-        } else if (origem === "Taguatinga") {
-            atendeOrigem = (linha.codigo === "349" || linha.codigo === "348.1" || linha.codigo === "338" || linha.codigo === "0.347" || linha.codigo === "0.363");
-        }
-
-        let atendeDestino = (destino === "" || linha.destino === destino);
-
-        return atendeOrigem && atendeDestino;
-    });
-
+    // Controla os estados de exibição dos painéis laterais de detalhes
     linhaSelecionadaId = null;
     document.getElementById("estadoVazio").style.display = "block";
     document.getElementById("conteudoDetalhes").style.display = "none";
@@ -412,3 +440,4 @@ async function limparOcorrenciasDoBanco() {
         alert("Não foi possível conectar ao servidor para acionar a procedure.");
     }
 }
+

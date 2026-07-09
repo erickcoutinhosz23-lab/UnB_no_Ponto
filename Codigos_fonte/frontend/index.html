@@ -14,7 +14,8 @@
             <nav class="main-nav">
                 <a href="#" onclick="restaurarEstadoInicial()">Buscar Linhas</a>
                 <span class="divider">|</span>
-                <span class="user-badge" id="userBadge">👤 Aluno: Erick Coutinho</span>
+                <!-- LINHA SUBSTITUÍDA AQUI -->
+                <span class="user-badge" id="userBadge" onclick="abrirModalCadastro()" style="cursor: pointer;">👤 Aluno: Erick Coutinho</span>
             </nav>
         </div>
     </header>
@@ -40,6 +41,7 @@
                         <option value="">Selecione o Campus...</option>
                         <option value="Darcy Ribeiro">Campus Darcy Ribeiro (Asa Norte)</option>
                         <option value="Ceilândia">Campus Ceilândia</option>
+                        <option value="Planaltina">Campus Planaltina</option>
                     </select>
                 </div>
 
@@ -143,7 +145,43 @@
         ⚙️ Limpar Alertas
     </button>
     <p>&copy; 2026 - Projeto UnB no Ponto - Banco de Dados (UnB)</p>
-</footer>
+</footer> <div class="modal-overlay" id="modalCadastro">
+        <div class="modal-box">
+            <h3>Registar Novo Usuário</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Crie uma nova conta no sistema UnB no Ponto.</p>
+            
+            <div class="form-group">
+                <label>Nome Completo:</label>
+                <input type="text" id="cadNome" placeholder="Digite o nome completo" style="width:100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom:12px;">
+            </div>
+            
+            <div class="form-group">
+                <label>Email Institucional / Pessoal:</label>
+                <input type="email" id="cadEmail" placeholder="exemplo@unb.br" style="width:100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom:12px;">
+            </div>
+
+            <div class="form-group">
+                <label>Senha:</label>
+                <input type="password" id="cadSenha" placeholder="Defina uma senha" style="width:100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom:12px;">
+            </div>
+            
+            <div class="form-group">
+                <label>Vínculo com a UnB:</label>
+                <select id="cadVinculo" style="width:100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+                    <option value="Aluno">Aluno</option>
+                    <option value="Servidor">Servidor</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Externo">Externo</option>
+                </select>
+            </div>
+           
+            <div class="modal-actions" style="margin-top: 20px;">
+                <button class="btn-secondary" onclick="fecharModalCadastro()">Cancelar</button>
+                <button class="btn-primary" onclick="salvarNovoUsuario()">Cadastrar</button>
+            </div>
+        </div>
+    </div>
+
 
 
     <script src="app.js"></script>
